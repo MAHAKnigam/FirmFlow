@@ -1,3 +1,4 @@
+import Transactions from './Transactions';
 import Accounts from './Accounts';
 import SalesInvoices from './SalesInvoices';
 import React, {useEffect, useState} from 'react';
@@ -43,9 +44,10 @@ export default function App(){
  }
  if(loading)return <SafeAreaView style={s.page}><ActivityIndicator/></SafeAreaView>;
  if(!session)return <SafeAreaView style={s.page}><ScrollView keyboardShouldPersistTaps="handled"><Text style={s.title}>FirmFlow</Text><Text style={s.sub}>Mohit Plastic · Staff login</Text><Field label="Email" value={email} onChange={setEmail}/><Field label="Password" value={password} onChange={setPassword} secret/><Button title={busy?'Signing in...':'Login'} onPress={login}/><Text>Access is restricted to invited users.</Text></ScrollView></SafeAreaView>;
+ if(screen==='transactions')return <Transactions onBack={()=>setScreen('home')}/>;
  if(screen==='accounts')return <Accounts onBack={()=>setScreen('home')}/>;
  if(screen==='invoices')return <SalesInvoices onBack={()=>setScreen('home')}/>;
- if(screen==='home')return <SafeAreaView style={s.page}><ScrollView><Text style={s.title}>FirmFlow</Text><Text style={s.sub}>Mohit Plastic</Text><Text>Welcome {profile?.full_name||session.user.email}</Text>{manage&&<Button title="Sales invoices" onPress={()=>setScreen('invoices')}/>}<Button title="Company ledger" onPress={()=>setScreen('accounts')}/><Button title="Companies" onPress={()=>open('companies')}/><Button title="Products" onPress={()=>open('products')}/><Button title="Sign out" onPress={logout}/></ScrollView></SafeAreaView>;
+ if(screen==='home')return <SafeAreaView style={s.page}><ScrollView><Text style={s.title}>FirmFlow</Text><Text style={s.sub}>Mohit Plastic</Text><Text>Welcome {profile?.full_name||session.user.email}</Text>{manage&&<Button title="Sales invoices" onPress={()=>setScreen('invoices')}/>}<Button title="Transactions" onPress={()=>setScreen('transactions')}/><Button title="Company ledger" onPress={()=>setScreen('accounts')}/><Button title="Companies" onPress={()=>open('companies')}/><Button title="Products" onPress={()=>open('products')}/><Button title="Sign out" onPress={logout}/></ScrollView></SafeAreaView>;
  const company=screen==='companies',fields=company?companyFields:productFields;
  return <SafeAreaView style={s.page}><ScrollView keyboardShouldPersistTaps="handled"><Text style={s.title}>{company?'Companies':'Products'}</Text><Button title="Back to dashboard" onPress={()=>{setScreen('home');setForm(null);}}/>
  {form?<><Text style={s.sub}>{form.id?'Edit':'Add'} {company?'company':'product'}</Text>{fields.map(k=><Field key={k} label={k.replace(/_/g,' ')} value={form[k]} onChange={v=>change(k,v)} numeric={k==='gst_rate'||k==='payment_terms_days'}/>)}{company&&<><Button title={'Customer: '+(form.is_customer?'Yes':'No')} onPress={()=>change('is_customer',!form.is_customer)}/><Button title={'Supplier: '+(form.is_supplier?'Yes':'No')} onPress={()=>change('is_supplier',!form.is_supplier)}/></>}<Button title={busy?'Saving...':'Save'} onPress={save}/><Button title="Cancel" onPress={()=>setForm(null)}/></>:<>
